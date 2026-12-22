@@ -53,9 +53,9 @@ USER_AGENT = (
 PER_ASSET_CAP = 0.06        # max 6% of equity per asset
 GROSS_CAP = 0.14            # max 14% gross exposure
 FALLBACK_GROSS = 0.025      # 2.5% split equally when no positive signal
-MIN_ORDER_NOTIONAL = 200.0  # dollars
+MIN_ORDER_NOTIONAL = 150.0  # dollars
 DUST_NOTIONAL = 80.0        # skip gaps below this
-TRANCHE_FRACTION = 1.0 / 3.0
+TRANCHE_FRACTION = 1.0 / 4.0
 LOCK_EARLY = 1.0012         # +0.12% before 2026-12-23T00:00Z
 LOCK_LATE = 1.0006          # +0.06% after 2026-12-23T00:00Z
 LOCK_SWITCH = "2026-12-23T00:00:00Z"
@@ -228,7 +228,13 @@ def parse_account(payload):
 def parse_positions(payload):
     """Return {symbol: {"qty": float, "qty_str": str, "mark": float|None}}."""
     if isinstance(payload, dict):
-        rows = payload.get("positions") or payload.get("data") or []
+        # Live predicted.gg shape is {"as_of": ..., "items": [...]}.
+        rows = (
+            payload.get("items")
+            or payload.get("positions")
+            or payload.get("data")
+            or []
+        )
     elif isinstance(payload, list):
         rows = payload
     else:
